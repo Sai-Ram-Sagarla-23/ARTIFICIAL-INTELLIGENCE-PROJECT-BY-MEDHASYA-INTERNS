@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Artificial Intelligence Mastery Lab</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500;600&family=Inter:wght@400;600;700;800;900&display=swap');
+:root{
+  --bg:#04080C;--bg2:#070D14;--bg3:#0B131C;--panel:#060C14;
+  --border:#0E2030;--ai1:#00E5FF;--ai2:#69F0AE;--ai3:#FF6D00;--ai4:#EA80FC;
+  --red:#FF5252;--yellow:#FFD740;
+  --text:#90B8D0;--text-dim:#183040;--text-bright:#C8E8FF;
+  --mono:'Roboto Mono',monospace;--head:'Inter',sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:var(--head);min-height:100vh;}
+.hdr{background:linear-gradient(90deg,#030608,#050C14);border-bottom:1px solid var(--border);height:62px;display:flex;align-items:center;justify-content:space-between;padding:0 2rem;position:sticky;top:0;z-index:100;}
+.logo{font-size:1.3rem;font-weight:900;color:var(--text-bright);display:flex;align-items:center;gap:10px;}
+.ai-ring{width:30px;height:30px;border-radius:50%;border:2px solid var(--ai1);display:flex;align-items:center;justify-content:center;animation:ai-pulse 2s ease-in-out infinite;font-size:0.9rem;}
+@keyframes ai-pulse{0%,100%{box-shadow:0 0 0 0 rgba(0,229,255,0);}50%{box-shadow:0 0 12px 4px rgba(0,229,255,0.3);}}
+.hero{padding:3rem 2rem 2rem;background:linear-gradient(180deg,#030608,var(--bg));position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 70% 50% at 50% 0%,rgba(0,229,255,0.08),transparent);}
+.hero h1{font-size:clamp(2rem,5vw,3.8rem);font-weight:900;color:var(--text-bright);line-height:1.05;position:relative;}
+.hero h1 span{color:var(--ai1);}
+.hero-sub{font-family:var(--mono);font-size:0.76rem;color:var(--text-dim);margin:0.75rem 0 1.5rem;}
+.tags{display:flex;flex-wrap:wrap;gap:5px;}
+.tag{background:rgba(0,229,255,0.07);border:1px solid rgba(0,229,255,0.2);color:var(--ai1);font-size:0.62rem;font-family:var(--mono);padding:3px 9px;border-radius:3px;}
+.layout{display:grid;grid-template-columns:220px 1fr;min-height:calc(100vh - 190px);border-top:1px solid var(--border);}
+.sidebar{background:var(--bg2);border-right:1px solid var(--border);padding:1rem 0;position:sticky;top:62px;height:calc(100vh - 62px);overflow-y:auto;}
+.s-label{font-size:0.56rem;font-family:var(--mono);color:var(--text-dim);letter-spacing:0.18em;padding:0.65rem 1rem 0.3rem;text-transform:uppercase;border-top:1px solid var(--border);}
+.s-label:first-child{border-top:none;}
+.s-item{display:flex;align-items:center;gap:8px;padding:0.5rem 1rem;cursor:pointer;font-size:0.79rem;color:var(--text-dim);font-weight:600;transition:all 0.15s;border-left:3px solid transparent;}
+.s-item:hover{background:rgba(0,229,255,0.05);color:var(--text);}
+.s-item.active{background:rgba(0,229,255,0.08);border-left-color:var(--ai1);color:var(--ai1);}
+.s-dot{width:7px;height:7px;border-radius:50%;background:currentColor;flex-shrink:0;}
+.ws{padding:2rem;overflow-y:auto;}
+.mod{display:none;animation:fi 0.25s ease;}
+.mod.active{display:block;}
+@keyframes fi{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+.mod-hdr{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:0.75rem;}
+.mod-title{font-size:1.6rem;font-weight:900;color:var(--text-bright);}
+.mod-sub{font-family:var(--mono);font-size:0.7rem;color:var(--text-dim);margin-top:3px;}
+.badge-sm{font-size:0.62rem;font-family:var(--mono);padding:3px 10px;border-radius:3px;white-space:nowrap;background:rgba(0,229,255,0.08);border:1px solid rgba(0,229,255,0.25);color:var(--ai1);}
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:6px;overflow:hidden;margin-bottom:1.2rem;}
+.ph{background:var(--bg2);border-bottom:1px solid var(--border);padding:0.65rem 1.1rem;display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:0.76rem;font-weight:600;color:var(--ai1);}
+.pb{padding:1.1rem;}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;}
+@media(max-width:900px){.g2{grid-template-columns:1fr;}.layout{grid-template-columns:1fr;}.sidebar{position:static;height:auto;}}
+.code{background:#030609;border:1px solid var(--border);border-radius:5px;padding:1rem;font-family:var(--mono);font-size:0.71rem;line-height:1.85;overflow-x:auto;white-space:pre;color:var(--text);}
+.ch{background:#060C14;border-bottom:1px solid var(--border);padding:5px 1rem;display:flex;align-items:center;gap:7px;font-family:var(--mono);font-size:0.62rem;color:var(--text-dim);}
+.cd{width:9px;height:9px;border-radius:50%;}
+.cd-r{background:#FF5252;}.cd-y{background:#FFD740;}.cd-g{background:#69F0AE;}
+.kw{color:var(--ai1);}.fn{color:var(--ai2);}.st{color:var(--yellow);}.cm{color:var(--text-dim);}.num{color:var(--ai4);}.cls{color:var(--ai3);}
+.terminal{background:#030609;border:1px solid rgba(0,229,255,0.2);border-radius:5px;padding:0.9rem 1rem;font-family:var(--mono);font-size:0.73rem;line-height:1.8;min-height:80px;color:var(--ai2);overflow-x:auto;white-space:pre-wrap;}
+.btn{font-family:var(--head);font-weight:700;font-size:0.74rem;padding:0.44rem 1rem;border:1px solid;border-radius:4px;cursor:pointer;transition:all 0.15s;background:transparent;}
+.btn-c{border-color:var(--ai1);color:var(--ai1);}
+.btn-c:hover,.btn-c.on{background:var(--ai1);color:#000;}
+.btn-g{border-color:var(--ai2);color:var(--ai2);}
+.btn-g:hover{background:var(--ai2);color:#000;}
+.btn-o{border-color:var(--ai3);color:var(--ai3);}
+.btn-o:hover{background:var(--ai3);color:#fff;}
+.btn-p{border-color:var(--ai4);color:var(--ai4);}
+.btn-p:hover{background:var(--ai4);color:#000;}
+.btn-r{border-color:var(--red);color:var(--red);}
+.btn-r:hover{background:var(--red);color:#fff;}
+.btns{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:0.9rem;}
+input,select{background:var(--bg3);border:1px solid var(--border);color:var(--text);font-family:var(--mono);font-size:0.77rem;padding:5px 9px;border-radius:4px;outline:none;}
+input:focus,select:focus{border-color:var(--ai1);}
+input[type=range]{-webkit-appearance:none;height:5px;background:var(--bg3);border-radius:3px;border:1px solid var(--border);}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:var(--ai1);cursor:pointer;}
+.row{display:flex;gap:8px;align-items:center;margin-bottom:7px;}
+.lbl{font-family:var(--mono);font-size:0.68rem;color:var(--text-dim);min-width:90px;}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:1rem;margin-bottom:1.2rem;}
+.stat{background:var(--bg2);border:1px solid var(--border);border-radius:5px;padding:0.8rem;text-align:center;}
+.sv{font-family:var(--mono);font-size:1.2rem;font-weight:700;color:var(--ai1);}
+.sl{font-size:0.63rem;color:var(--text-dim);margin-top:2px;}
+.tab-row{display:flex;border-bottom:1px solid var(--border);margin-bottom:1rem;overflow-x:auto;}
+.tab{font-family:var(--mono);font-size:0.7rem;padding:0.5rem 1rem;cursor:pointer;border-bottom:2px solid transparent;color:var(--text-dim);white-space:nowrap;transition:all 0.15s;}
+.tab:hover{color:var(--text);}.tab.active{color:var(--ai1);border-bottom-color:var(--ai1);}
+.tc{display:none;}.tc.active{display:block;}
+.info{background:rgba(0,229,255,0.04);border:1px solid rgba(0,229,255,0.15);border-radius:4px;padding:0.65rem 1rem;font-size:0.76rem;color:var(--text-dim);font-family:var(--mono);line-height:1.6;margin-bottom:0.9rem;}
+.info strong{color:var(--ai1);}
+.quiz-q{font-size:0.88rem;font-weight:700;color:var(--text-bright);margin-bottom:0.9rem;line-height:1.5;}
+.quiz-opts{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:0.9rem;}
+.quiz-opt{padding:0.55rem 0.9rem;background:var(--bg3);border:1px solid var(--border);border-radius:4px;cursor:pointer;font-size:0.76rem;font-family:var(--mono);transition:all 0.12s;text-align:left;color:var(--text);}
+.quiz-opt:hover{background:rgba(0,229,255,0.06);border-color:var(--ai1);}
+.quiz-opt.correct{background:rgba(105,240,174,0.1);border-color:var(--ai2);color:var(--ai2);}
+.quiz-opt.wrong{background:rgba(255,82,82,0.08);border-color:var(--red);color:var(--red);}
+.score-bar{background:var(--bg3);border-radius:2px;height:4px;overflow:hidden;}
+.score-fill{height:100%;background:linear-gradient(90deg,var(--ai1),var(--ai2));border-radius:2px;transition:width 0.4s;}
+.li-banner{background:linear-gradient(135deg,#04080C,#071018);border:1px solid var(--border);border-top:3px solid var(--ai1);border-radius:6px;padding:1.5rem;margin-top:2rem;text-align:center;}
+.li-banner h3{font-size:1.25rem;font-weight:900;color:var(--text-bright);margin-bottom:0.4rem;}
+.li-banner p{font-size:0.76rem;color:var(--text-dim);font-family:var(--mono);line-height:1.7;margin-bottom:0.75rem;}
+::-webkit-scrollbar{width:4px;height:4px;}::-webkit-scrollbar-track{background:var(--bg2);}::-webkit-scrollbar-thumb{background:rgba(0,229,255,0.2);border-radius:2px;}
+</style>
+</head>
+<body>
+<header class="hdr">
+  <div class="logo"><div class="ai-ring">🤖</div>Artificial <span style="color:var(--ai1)">Intelligence</span> Lab</div>
+  <div style="background:rgba(0,229,255,0.08);border:1px solid var(--ai1);color:var(--ai1);padding:3px 12px;border-radius:3px;font-family:var(--mono);font-size:0.62rem;">ML · NLP · VISION · RL · ROBOTICS</div>
+</header>
+<section class="hero">
+  <h1>Artificial <span>Intelligence</span><br/>Complete Masterclass</h1>
+  <p class="hero-sub">// SEARCH · KNOWLEDGE · SUPERVISED ML · NLP · COMPUTER VISION · RL · ROBOTICS</p>
+  <div class="tags">
+    <span class="tag">Search Algorithms</span><span class="tag">Knowledge Representation</span><span class="tag">Supervised Learning</span>
+    <span class="tag">Unsupervised Learning</span><span class="tag">NLP & Text AI</span><span class="tag">Computer Vision</span>
+    <span class="tag">Reinforcement Learning</span><span class="tag">Expert Systems</span><span class="tag">Robotics</span>
+  </div>
+</section>
+<div class="layout">
+<nav class="sidebar">
+  <div class="s-label">AI Foundations</div>
+  <div class="s-item active" onclick="showAIM('intro')"><span class="s-dot"></span>What is AI?</div>
+  <div class="s-item" onclick="showAIM('search')"><span class="s-dot"></span>Search Algorithms</div>
+  <div class="s-item" onclick="showAIM('knowledge')"><span class="s-dot"></span>Knowledge & Logic</div>
+  <div class="s-label">Machine Learning</div>
+  <div class="s-item" onclick="showAIM('supervised')"><span class="s-dot"></span>Supervised Learning</div>
+  <div class="s-item" onclick="showAIM('unsupervised')"><span class="s-dot"></span>Unsupervised Learning</div>
+  <div class="s-item" onclick="showAIM('rl')"><span class="s-dot"></span>Reinforcement Learning</div>
+  <div class="s-label">Advanced AI</div>
+  <div class="s-item" onclick="showAIM('nlp')"><span class="s-dot"></span>Natural Language Processing</div>
+  <div class="s-item" onclick="showAIM('vision')"><span class="s-dot"></span>Computer Vision</div>
+  <div class="s-item" onclick="showAIM('robotics')"><span class="s-dot"></span>Robotics & Planning</div>
+  <div class="s-label">Assessment</div>
+  <div class="s-item" onclick="showAIM('quiz')"><span class="s-dot"></span>AI Mastery Quiz</div>
+</nav>
+<main class="ws">
+
+<!-- INTRO -->
+<div class="mod active" id="aim-intro">
+  <div class="mod-hdr"><div><div class="mod-title">What is Artificial Intelligence?</div><div class="mod-sub">// Turing test · strong vs weak AI · AI timeline · applications</div></div><span class="badge-sm">OVERVIEW</span></div>
+  <div class="stats">
+    <div class="stat"><div class="sv">1950</div><div class="sl">Turing Test proposed</div></div>
+    <div class="stat"><div class="sv">1956</div><div class="sl">AI coined (Dartmouth)</div></div>
+    <div class="stat"><div class="sv">2012</div><div class="sl">Deep Learning era</div></div>
+    <div class="stat"><div class="sv">GPT-4</div><div class="sl">State-of-art LLM</div></div>
+    <div class="stat"><div class="sv">$1.85T</div><div class="sl">AI market by 2030</div></div>
+    <div class="stat"><div class="sv">700M</div><div class="sl">Jobs AI will transform</div></div>
+  </div>
+  <div class="g2">
+    <div class="panel">
+      <div class="ph">🤖 AI Domains Explorer</div>
+      <div class="pb">
+        <div class="info"><strong>AI:</strong> Machines that simulate human intelligence — reasoning, learning, problem-solving, perception, language understanding.</div>
+        <div class="btns">
+          <button class="btn btn-c" onclick="aimDomain('narrow')">NARROW AI</button>
+          <button class="btn btn-g" onclick="aimDomain('general')">AGI</button>
+          <button class="btn btn-o" onclick="aimDomain('applications')">APPLICATIONS</button>
+          <button class="btn btn-p" onclick="aimDomain('timeline')">AI TIMELINE</button>
+        </div>
+        <div class="terminal" id="introAIOut" style="min-height:200px;">>>> Select an AI category to explore</div>
+        <canvas id="aiDomainsCanvas" width="450" height="120" style="width:100%;background:#030609;border:1px solid var(--border);border-radius:4px;display:block;margin-top:0.75rem;"></canvas>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="ph">📄 AI Classification Code</div>
+      <div class="pb">
+<div class="ch"><span class="cd cd-r"></span><span class="cd cd-y"></span><span class="cd cd-g"></span><span style="margin-left:7px;">ai_overview.py</span></div>
+<div class="code"><span class="cm"># AI by Capability</span>
+<span class="fn">Narrow AI</span> (ANI):
+  Task-specific intelligence
+  Examples: AlphaGo, Siri, FaceID, GPT-4
+  Status: Widely deployed today ✓
+
+<span class="fn">General AI</span> (AGI):
+  Human-level across ANY domain
+  Transfers knowledge between tasks
+  Status: Not achieved (2024) — active research
+
+<span class="fn">Superintelligence</span> (ASI):
+  Exceeds human intelligence in ALL areas
+  Status: Theoretical / speculative
+
+<span class="cm"># AI Approaches</span>
+<span class="fn">Symbolic AI</span>:    Logic, rules, expert systems
+<span class="fn">Statistical AI</span>:  Machine learning, data-driven
+<span class="fn">Hybrid AI</span>:      Neuro-symbolic (best of both)
+
+<span class="cm"># Key Milestones</span>
+<span class="num">1950</span>: Turing Test — "Can machines think?"
+<span class="num">1956</span>: Dartmouth — "Artificial Intelligence" coined
+<span class="num">1997</span>: Deep Blue beats Kasparov (chess)
+<span class="num">2012</span>: AlexNet — deep learning revolution
+<span class="num">2016</span>: AlphaGo beats world champion (Go)
+<span class="num">2022</span>: ChatGPT — mainstream AI moment
+<span class="num">2023</span>: GPT-4, Claude 3 — multimodal LLMs
+<span class="num">2024</span>: AI Agents — autonomous task completion</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SEARCH -->
+<div class="mod" id="aim-search">
+  <div class="mod-hdr"><div><div class="mod-title">Search Algorithms</div><div class="mod-sub">// BFS · DFS · A* · UCS · heuristics · Minimax · Alpha-Beta pruning</div></div><span class="badge-sm">SEARCH</span></div>
+  <div class="g2">
+    <div class="panel">
+      <div class="ph">⚡ Search Algorithm Visualizer</div>
+      <div class="pb">
+        <div class="info"><strong>SEARCH:</strong> Finding a solution path from start to goal state. The core of AI planning, game playing, and navigation.</div>
+        <div class="btns">
+          <button class="btn btn-c" onclick="runSearch('bfs')">BFS</button>
+          <button class="btn btn-g" onclick="runSearch('dfs')">DFS</button>
+          <button class="btn btn-o" onclick="runSearch('astar')">A* STAR</button>
+          <button class="btn btn-p" onclick="runSearch('minimax')">MINIMAX</button>
+        </div>
+        <canvas id="searchCanvas" width="450" height="240" style="width:100%;background:#030609;border:1px solid var(--border);border-radius:5px;display:block;"></canvas>
+        <div class="terminal" id="searchOut" style="margin-top:0.75rem;min-height:80px;">>>> Select a search algorithm to visualize</div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="ph">📄 Search Algorithm Code</div>
+      <div class="pb">
+<div class="code"><span class="kw">from</span> collections <span class="kw">import</span> deque
+<span class="kw">import</span> heapq
+
+<span class="cm"># BFS — Level-by-level, finds shortest path</span>
+<span class="kw">def</span> <span class="fn">bfs</span>(graph, start, goal):
+    queue = <span class="fn">deque</span>([(start, [start])])
+    visited = {start}
+    <span class="kw">while</span> queue:
+        node, path = queue.<span class="fn">popleft</span>()
+        <span class="kw">if</span> node == goal: <span class="kw">return</span> path
+        <span class="kw">for</span> n <span class="kw">in</span> graph[node]:
+            <span class="kw">if</span> n <span class="kw">not in</span> visited:
+                visited.<span class="fn">add</span>(n)
+                queue.<span class="fn">append</span>((n, path+[n]))
+
+<span class="cm"># A* — Best heuristic-guided search</span>
+<span class="kw">def</span> <span class="fn">astar</span>(graph, start, goal, h):
+    heap = [(h(start), <span class="num">0</span>, start, [start])]
+    best = {}
+    <span class="kw">while</span> heap:
+        f, g, node, path = <span class="fn">heapq.heappop</span>(heap)
+        <span class="kw">if</span> node == goal: <span class="kw">return</span> path
+        <span class="kw">if</span> node <span class="kw">in</span> best: <span class="kw">continue</span>
+        best[node] = g
+        <span class="kw">for</span> nbr, cost <span class="kw">in</span> graph[node]:
+            new_g = g + cost
+            <span class="fn">heapq.heappush</span>(heap,
+              (new_g + <span class="fn">h</span>(nbr), new_g, nbr, path+[nbr]))
+
+<span class="cm"># Minimax with Alpha-Beta pruning (game AI)</span>
+<span class="kw">def</span> <span class="fn">minimax</span>(state, depth, is_max, a=-<span class="fn">float</span>(<span class="st">'inf'</span>), b=<span class="fn">float</span>(<span class="st">'inf'</span>)):
+    <span class="kw">if</span> depth==<span class="num">0</span> <span class="kw">or</span> <span class="fn">terminal</span>(state): <span class="kw">return</span> <span class="fn">eval</span>(state)
+    <span class="kw">if</span> is_max:
+        v = -<span class="fn">float</span>(<span class="st">'inf'</span>)
+        <span class="kw">for</span> s <span class="kw">in</span> <span class="fn">successors</span>(state):
+            v = <span class="fn">max</span>(v, <span class="fn">minimax</span>(s,depth-<span class="num">1</span>,<span class="kw">False</span>,a,b))
+            <span class="kw">if</span> v >= b: <span class="kw">return</span> v  <span class="cm"># beta cutoff</span>
+            a = <span class="fn">max</span>(a, v)
+        <span class="kw">return</span> v</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- KNOWLEDGE -->
+<div class="mod" id="aim-knowledge">
+  <div class="mod-hdr"><div><div class="mod-title">Knowledge Representation & Logic</div><div class="mod-sub">// propositional logic · predicate logic · Bayesian networks · expert systems</div></div><span class="badge-sm">KNOWLEDGE</span></div>
+  <div class="g2">
+    <div class="panel">
+      <div class="ph">🧠 Logic Engine</div>
+      <div class="pb">
+        <div class="info"><strong>KNOWLEDGE:</strong> How AI stores, reasons, and draws conclusions from facts. Foundation of expert systems and logical AI.</div>
+        <div class="btns">
+          <button class="btn btn-c" onclick="logicDemo('prop')">PROPOSITIONAL</button>
+          <button class="btn btn-g" onclick="logicDemo('pred')">PREDICATE</button>
+          <button class="btn btn-o" onclick="logicDemo('bayes')">BAYESIAN</button>
+          <button class="btn btn-p" onclick="logicDemo('expert')">EXPERT SYSTEM</button>
+        </div>
+        <div class="terminal" id="logicOut" style="min-height:220px;">>>> Click a logic type to see examples</div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="ph">📄 Knowledge Representation</div>
+      <div class="pb">
+<div class="code"><span class="cm"># Propositional Logic operators:</span>
+P ∧ Q  → AND (both true)
+P ∨ Q  → OR  (at least one true)
+¬P     → NOT (negation)
+P → Q  → IF P THEN Q (implication)
+P ↔ Q  → P if and only if Q
+
+<span class="cm"># Predicate Logic (First-Order Logic)</span>
+∀x <span class="fn">Human</span>(x) → <span class="fn">Mortal</span>(x)
+<span class="fn">Human</span>(Socrates)
+∴ <span class="fn">Mortal</span>(Socrates)   <span class="cm"># Modus Ponens</span>
+
+<span class="cm"># Prolog (Logic Programming)</span>
+mortal(X) :- human(X).
+human(socrates).
+?- mortal(socrates).  <span class="cm"># → true</span>
+
+<span class="cm"># Bayesian Network</span>
+<span class="kw">import</span> pgmpy.models <span class="kw">as</span> pgm
+model = pgm.<span class="fn">BayesianNetwork</span>([
+    (<span class="st">'Rain'</span>, <span class="st">'WetGrass'</span>),
+    (<span class="st">'Sprinkler'</span>, <span class="st">'WetGrass'</span>)
+])
+<span class="cm"># P(Rain | WetGrass=T) via inference</span>
+
+<span class="cm"># Expert System Rule (MYCIN-like)</span>
+<span class="kw">IF</span>  fever > <span class="num">38.5</span> AND cough = <span class="kw">True</span>
+<span class="kw">THEN</span> diagnosis = respiratory (CF=<span class="num">0.7</span>)
+
+<span class="cm"># CF = Certainty Factor (0-1)
+# Forward chaining: facts → conclusions
+# Backward chaining: goal → needed facts</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SUPERVISED -->
+<div class="mod" id="aim-supervised">
+  <div class="mod-hdr"><div><div class="mod-title">Supervised Learning</div><div class="mod-sub">// Decision Tree · Random Forest · SVM · XGBoost · KNN · regression</div></div><span class="badge-sm">SUPERVISED ML</span></div>
+  <div class="g2">
+    <div class="panel">
+      <div class="ph">⚡ Algorithm Comparator</div>
+      <div class="pb">
+        <div class="info"><strong>SUPERVISED:</strong> Learn from labeled (X, y) pairs. Covers 80% of real-world ML problems — classification and regression.</div>
+        <div class="btns">
+          <button class="btn btn-c" onclick="slAlgo('dt')">DECISION TREE</button>
+          <button class="btn btn-g" onclick="slAlgo('rf')">RANDOM FOREST</button>
+          <button class="btn btn-o" onclick="slAlgo('svm')">SVM</button>
+          <button class="btn btn-p" onclick="slAlgo('xgb')">XGBOOST</button>
+          <button class="btn btn-r" onclick="slAlgo('knn')">K-NN</button>
+        </div>
+        <canvas id="slCanvas" width="450" height="200" style="width:100%;background:#030609;border:1px solid var(--border);border-radius:5px;display:block;"></canvas>
+        <div class="terminal" id="slOut" style="margin-top:0.75rem;min-height:80px;">>>> Select an algorithm to compare</div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="ph">📄 Supervised Learning Code</div>
+      <div class="pb">
+<div class="code"><span class="kw">from</span> sklearn.ensemble <span class="kw">import</span> RandomForestClassifier
+<span class="kw">from</span> sklearn.svm <span class="kw">import</span> SVC
+<span class="kw">from</span> sklearn.tree <span class="kw">import</span> DecisionTreeClassifier
+<span class="kw">from</span> sklearn.model_selection <span class="kw">import</span> cross_val_score
+<span class="kw">import</span> xgboost <span class="kw">as</span> xgb
+
+models = {
+  <span class="st">'Decision Tree'</span>: <span class="fn">DecisionTreeClassifier</span>(max_depth=<span class="num">5</span>),
+  <span class="st">'Random Forest'</span>: <span class="fn">RandomForestClassifier</span>(n_estimators=<span class="num">100</span>),
+  <span class="st">'SVM'</span>:           <span class="fn">SVC</span>(kernel=<span class="st">'rbf'</span>, C=<span class="num">1.0</span>),
+  <span class="st">'XGBoost'</span>:       xgb.<span class="fn">XGBClassifier</span>(n_estimators=<span class="num">300</span>),
+}
+
+<span class="kw">for</span> name, model <span class="kw">in</span> models.<span class="fn">items</span>():
+    scores = <span class="fn">cross_val_score</span>(model, X, y, cv=<span class="num">5</span>, scoring=<span class="st">'f1_weighted'</span>)
+    <span class="fn">print</span>(<span class="fn">f</span><span class="st">"{name}: {scores.mean():.3f} ± {scores.std():.3f}"</span>)
+
+<span class="cm"># Decision Tree: interpretable, prone to overfit
+# Random Forest: ensemble of 100+ trees, robust
+# SVM: max margin classifier, good for high-dim
+# XGBoost: gradient boosting, usually best on tabular
+# KNN: no training phase, slow inference
+
+# Algorithm Selection Guide:
+# Tabular data:    XGBoost or Random Forest
+# Text:            SVM or fine-tuned BERT
+# Images:          CNN (Convolutional Neural Net)
+# Small dataset:   SVM, KNN
+# Interpretability: Decision Tree, Linear Model</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- UNSUPERVISED -->
+<div class="mod" id="aim-unsupervised">
+  <div class="mod-hdr"><div><div class="mod-title">Unsupervised Learning</div><div class="mod-sub">// K-Means · DBSCAN · PCA · autoencoders · anomaly detection · t-SNE</div></div><span class="badge-sm">UNSUPERVISED</span></div>
+  <div class="g2">
+    <div class="panel">
+      <div class="ph">⚡ Clustering Visualizer</div>
+      <div class="pb">
+        <div class="info"><strong>UNSUPERVISED:</strong> Find hidden patterns without labels. Discover structure, compress dimensions, detect anomalies.</div>
+        <div class="btns">
+          <button class="btn btn-c" onclick="unsupDemo('kmeans')">K-MEANS</button>
+          <button class="btn btn-g" onclick="unsupDemo('dbscan')">DBSCAN</button>
+          <button class="btn btn-o" onclick="unsupDemo('pca')">PCA</button>
+          <button class="btn btn-p" onclick="unsupDemo('anomaly')">ANOMALY</button>
+        </div>
+        <canvas id="unsupCanvas" width="450" height="240" style="width:100%;background:#030609;border:1px solid var(--border);border-radius:5px;display:block;"></canvas>
+        <div class="terminal" id="unsupOut" style="margin-top:0.75rem;min-height:60px;">>>> Select an unsupervised technique</div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="ph">📄 Unsupervised Code</div>
+      <div class="pb">
+<div class="code"><span class="kw">from</span> sklearn.cluster <span class="kw">import</span> KMeans, DBSCAN
+<span class="kw">from</span> sklearn.decomposition <span class="kw">import</span> PCA
+<span class="kw">from</span> sklearn.ensemble <span class="kw">import</span> IsolationForest
+<span class="kw">from</span> sklearn.manifold <span class="kw">import</span> TSNE
+
+<span class="cm"># K-Means Clustering</span>
+km = <span class="fn">KMeans</span>(n_clusters=<span class="num">3</span>, init=<span class="st">'k-means++'</span>)
+labels = km.<span class="fn">fit_predict</span>(X)
+<span class="cm"># inertia = within-cluster variance</span>
+
+<span class="cm"># DBSCAN (density, handles noise)</span>
+db = <span class="fn">DBSCAN</span>(eps=<span class="num">0.5</span>, min_samples=<span class="num">5</span>)
+labels = db.<span class="fn">fit_predict</span>(X)
+<span class="cm"># -1 = noise point (outlier)</span>
+
+<span class="cm"># PCA — reduce dimensions</span>
+pca = <span class="fn">PCA</span>(n_components=<span class="num">0.95</span>)  <span class="cm"># keep 95% variance</span>
+X_2d = pca.<span class="fn">fit_transform</span>(X)
+<span class="fn">print</span>(pca.explained_variance_ratio_)
+
+<span class="cm"># t-SNE — 2D visualization of high-dim data</span>
+tsne = <span class="fn">TSNE</span>(n_components=<span class="num">2</span>, perplexity=<span class="num">30</span>)
+X_2d = tsne.<span class="fn">fit_transform</span>(X_scaled)
+
+<span class="cm"># Anomaly Detection</span>
+iso = <span class="fn">IsolationForest</span>(contamination=<span class="num">0.05</span>)
+preds = iso.<span class="fn">fit_predict</span>(X)
+anomalies = X[preds == -<span class="num">1</span>]
+
+<span class="cm"># Applications:
+# K-Means: customer segmentation, image compression
+# DBSCAN: geographic clustering, noise detection
+# PCA: feature reduction before ML pipeline
+# t-SNE: visualize word embeddings, clusters
+# IsolationForest: fraud detection, network security</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- RL -->
+<div class="mod" id="aim-rl">
+  <div class="mod-hdr"><div><div class="mod-title">Reinforcement Learning</div><div class="mod-sub">// agent · environment · reward · Q-learning · DQN · policy gradient · PPO</div></div><span class="badge-sm">RL</span></div>
+  <div class="g2">
+    <div class="panel">
+      <div class="ph">🎮 RL Grid World</div>
+      <div class="pb">
+        <div class="info"><strong>RL:</strong> Agent learns by trial-and-error, maximizing cumulative reward. Powers game AI, robotics, AlphaGo, ChatGPT (RLHF).</div>
+        <div class="row"><span class="lbl">Episodes:</span><input type="number" id="rlEpisodes" value="50" style="width:70px;"/><span class="lbl" style="margin-left:8px;">γ discount:</span><input type="range" min="1" max="10" value="9" id="rlGamma" style="flex:1;" oninput="document.getElementById('rlGammaV').textContent=(this.value/10).toFixed(1)"/><span style="font-family:var(--mono);font-size:0.8rem;color:var(--ai1);min-width:30px;" id="rlGammaV">0.9</span></div>
+        <div class="btns">
+          <button class="btn btn-c" onclick="runRL()">▶ TRAIN Q-LEARNING</button>
+          <button class="btn btn-g" onclick="resetRL()">RESET GRID</button>
+        </div>
+        <canvas id="rlCanvas" width="450" height="200" style="width:100%;background:#030609;border:1px solid var(--border);border-radius:5px;display:block;"></canvas>
+        <div class="terminal" id="rlOut" style="margin-top:0.75rem;min-height:60px;">>>> Click TRAIN to watch the agent learn the grid world</div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="ph">📄 RL Code</div>
+      <div class="pb">
+<div class="code"><span class="kw">import</span> numpy <span class="kw">as</span> np
+<span class="kw">import</span> gymnasium <span class="kw">as</span> gym
+
+<span class="cm"># Q-Learning (tabular RL)</span>
+<span class="kw">def</span> <span class="fn">q_learning</span>(env, episodes=<span class="num">1000</span>):
+    Q = np.<span class="fn">zeros</span>([env.observation_space.n, env.action_space.n])
+    alpha, gamma, epsilon = <span class="num">0.1</span>, <span class="num">0.95</span>, <span class="num">0.9</span>
+
+    <span class="kw">for</span> ep <span class="kw">in</span> <span class="fn">range</span>(episodes):
+        state, _ = env.<span class="fn">reset</span>()
+        <span class="kw">while True</span>:
+            <span class="cm"># ε-greedy policy</span>
+            <span class="kw">if</span> np.random.<span class="fn">rand</span>() < epsilon:
+                action = env.action_space.<span class="fn">sample</span>()  <span class="cm"># explore</span>
+            <span class="kw">else</span>:
+                action = np.<span class="fn">argmax</span>(Q[state])  <span class="cm"># exploit</span>
+
+            next_state, reward, done, _, _ = env.<span class="fn">step</span>(action)
+
+            <span class="cm"># Bellman equation update</span>
+            Q[state, action] += alpha * (
+                reward + gamma * np.<span class="fn">max</span>(Q[next_state]) - Q[state, action]
+            )
+            state = next_state
+            <span class="kw">if</span> done: <span class="kw">break</span>
+        epsilon *= <span class="num">0.995</span>   <span class="cm"># decay exploration</span>
+    <span class="kw">return</span> Q
+
+<span class="cm"># Deep Q-Network (DQN) — neural Q function</span>
+<span class="kw">import</span> torch.nn <span class="kw">as</span> nn
+<span class="kw">class</span> <span class="cls">DQN</span>(nn.Module):
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, state_dim, n_actions):
+        <span class="fn">super</span>().<span class="fn">__init__</span>()
+        self.net = nn.<span class="fn">Sequential</span>(
+            nn.<span class="fn">Linear</span>(state_dim, <span class="num">128</span>), nn.<span class="fn">ReLU</span>(),
+            nn.<span class="fn">Linear</span>(<span class="num">128</span>, <span class="num">128</span>),    nn.<span class="fn">ReLU</span>(),
+            nn.<span class="fn">Linear</span>(<span class="num">128</span>, n_actions))
+    <span class="kw">def</span> <span class="fn">forward</span>(self, x): <span class="kw">return</span> self.net(x)
+
+<span class="cm"># PPO — state-of-art policy gradient (used in ChatGPT)
+# Stable Baselines3 makes RL accessible:</span>
+<span class="kw">from</span> stable_baselines3 <span class="kw">import</span> PPO
+model = <span class="fn">PPO</span>(<span class="st">"MlpPolicy"</span>, <span class="fn">gym.make</span>(<span class="st">"CartPole-v1"</span>))
+model.<span class="fn">learn</span>(total_timesteps=<span class="num">10_000</span>)
+obs, _ = env.<span class="fn">reset</span>()
+action, _ = model.<span class="fn">predict</span>(obs)</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- NLP -->
+<div class="mod" id="aim-nlp">
+  <div class="mod-hdr"><div><div class="mod-title">Natural Language Processing</div><div class="mod-sub">// tokenization · POS tagging · NER · sentiment · BERT · text classification</div></div><span class="badge-sm">NLP</span></div>
+  <div class="g2">
+    <div class="panel">
+      <div class="ph">💬 NLP Pipeline</div>
+      <div class="pb">
+        <div class="info"><strong>NLP:</strong> Teaching computers to understand and generate human language. Powers search, chatbots, translation, summarization.</div>
+        <div class="row"><span class="lbl">Input text:</span><input id="nlpInput" value="Apple Inc. released a new iPhone in Cupertino on Tuesday." style="flex:1;"/></div>
+        <div class="btns">
+          <button class="btn btn-c" onclick="runNLP('token')">TOKENIZE</button>
+          <button class="btn btn-g" onclick="runNLP('pos')">POS TAG</button>
+          <button class="btn btn-o" onclick="runNLP('ner')">NER</button>
+          <button class="btn btn-p" onclick="runNLP('sentiment')">SENTIMENT</button>
+          <button class="btn btn-r" onclick="runNLP('tfidf')">TF-IDF</button>
+        </div>
+        <div class="terminal" id="nlpOut" style="min-height:200px;">>>> Enter text and select an NLP operation</div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="ph">📄 NLP Code</div>
+      <div class="pb">
+<div class="code"><span class="kw">import</span> spacy, nltk
+<span class="kw">from</span> transformers <span class="kw">import</span> pipeline
+
+<span class="cm"># SpaCy — Industrial NLP</span>
+nlp = spacy.<span class="fn">load</span>(<span class="st">"en_core_web_sm"</span>)
+doc = <span class="fn">nlp</span>(<span class="st">"Apple released a new iPhone in Cupertino."</span>)
+
+<span class="cm"># Tokenization + POS tagging</span>
+<span class="kw">for</span> token <span class="kw">in</span> doc:
+    <span class="fn">print</span>(token.text, token.pos_, token.dep_)
+<span class="cm"># Apple PROPN nsubj
+# released VERB ROOT
+# iPhone PROPN dobj</span>
+
+<span class="cm"># Named Entity Recognition</span>
+<span class="kw">for</span> ent <span class="kw">in</span> doc.ents:
+    <span class="fn">print</span>(ent.text, ent.label_)
+<span class="cm"># Apple   → ORG
+# Cupertino → GPE (geo-political entity)</span>
+
+<span class="cm"># HuggingFace Transformers</span>
+<span class="cm"># Sentiment Analysis (BERT-based)</span>
+sentiment = <span class="fn">pipeline</span>(<span class="st">"sentiment-analysis"</span>)
+result = <span class="fn">sentiment</span>(<span class="st">"This product is amazing!"</span>)
+<span class="cm"># [{'label': 'POSITIVE', 'score': 0.9998}]</span>
+
+<span class="cm"># Text Classification</span>
+classifier = <span class="fn">pipeline</span>(<span class="st">"zero-shot-classification"</span>,
+                       model=<span class="st">"facebook/bart-large-mnli"</span>)
+result = <span class="fn">classifier</span>(<span class="st">"I need to cancel my order"</span>,
+          candidate_labels=[<span class="st">"complaint"</span>,<span class="st">"inquiry"</span>,<span class="st">"cancel"</span>])
+
+<span class="cm"># TF-IDF Vectorization</span>
+<span class="kw">from</span> sklearn.feature_extraction.text <span class="kw">import</span> TfidfVectorizer
+tfidf = <span class="fn">TfidfVectorizer</span>(max_features=<span class="num">5000</span>, ngram_range=(<span class="num">1</span>,<span class="num">2</span>))
+X = tfidf.<span class="fn">fit_transform</span>(corpus)</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- VISION -->
+<div class="mod" id="aim-vision">
+  <div class="mod-hdr"><div><div class="mod-title">Computer Vision</div><div class="mod-sub">// image classification · object detection · CNN · YOLO · segmentation · OpenCV</div></div><span class="badge-sm">COMPUTER VISION</span></div>
+  <div class="g2">
+    <div class="panel">
+      <div class="ph">👁 Vision Processing Demo</div>
+      <div class="pb">
+        <div class="info"><strong>COMPUTER VISION:</strong> Teaching machines to see and understand images/video. Powers self-driving cars, medical imaging, facial recognition.</div>
+        <div class="btns">
+          <button class="btn btn-c" onclick="visionDemo('convolution')">CONVOLUTION</button>
+          <button class="btn btn-g" onclick="visionDemo('cnn')">CNN ARCH</button>
+          <button class="btn btn-o" onclick="visionDemo('detection')">OBJECT DETECT</button>
+          <button class="btn btn-p" onclick="visionDemo('filters')">IMAGE FILTERS</button>
+        </div>
+        <canvas id="visionCanvas" width="450" height="220" style="width:100%;background:#030609;border:1px solid var(--border);border-radius:5px;display:block;"></canvas>
+        <div class="terminal" id="visionOut" style="margin-top:0.75rem;min-height:70px;">>>> Select a computer vision concept</div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="ph">📄 Computer Vision Code</div>
+      <div class="pb">
+<div class="code"><span class="kw">import</span> torch
+<span class="kw">import</span> torch.nn <span class="kw">as</span> nn
+<span class="kw">import</span> torchvision.transforms <span class="kw">as</span> T
+<span class="kw">from</span> torchvision.models <span class="kw">import</span> resnet50, ResNet50_Weights
+
+<span class="cm"># CNN Architecture</span>
+<span class="kw">class</span> <span class="cls">SimpleCNN</span>(nn.Module):
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, n_classes):
+        <span class="fn">super</span>().<span class="fn">__init__</span>()
+        self.features = nn.<span class="fn">Sequential</span>(
+            nn.<span class="fn">Conv2d</span>(<span class="num">3</span>, <span class="num">32</span>, kernel_size=<span class="num">3</span>, padding=<span class="num">1</span>),
+            nn.<span class="fn">BatchNorm2d</span>(<span class="num">32</span>), nn.<span class="fn">ReLU</span>(),
+            nn.<span class="fn">MaxPool2d</span>(<span class="num">2</span>, <span class="num">2</span>),   <span class="cm"># 224→112</span>
+            nn.<span class="fn">Conv2d</span>(<span class="num">32</span>, <span class="num">64</span>, kernel_size=<span class="num">3</span>),
+            nn.<span class="fn">BatchNorm2d</span>(<span class="num">64</span>), nn.<span class="fn">ReLU</span>(),
+            nn.<span class="fn">MaxPool2d</span>(<span class="num">2</span>, <span class="num">2</span>),   <span class="cm"># 112→56</span>
+        )
+        self.classifier = nn.<span class="fn">Sequential</span>(
+            nn.<span class="fn">Flatten</span>(),
+            nn.<span class="fn">Linear</span>(<span class="num">64</span>*<span class="num">54</span>*<span class="num">54</span>, <span class="num">256</span>), nn.<span class="fn">ReLU</span>(),
+            nn.<span class="fn">Dropout</span>(<span class="num">0.5</span>),
+            nn.<span class="fn">Linear</span>(<span class="num">256</span>, n_classes))
+
+<span class="cm"># Transfer Learning (much better!)</span>
+model = <span class="fn">resnet50</span>(weights=ResNet50_Weights.DEFAULT)
+model.fc = nn.<span class="fn">Linear</span>(<span class="num">2048</span>, <span class="num">10</span>)  <span class="cm"># fine-tune last layer</span>
+
+<span class="cm"># Object Detection with YOLO</span>
+<span class="kw">from</span> ultralytics <span class="kw">import</span> YOLO
+yolo = <span class="fn">YOLO</span>(<span class="st">"yolov8n.pt"</span>)
+results = <span class="fn">yolo</span>(<span class="st">"image.jpg"</span>)
+<span class="kw">for</span> r <span class="kw">in</span> results:
+    boxes  = r.boxes.xyxy    <span class="cm"># bounding boxes</span>
+    labels = r.boxes.cls     <span class="cm"># class IDs</span>
+    confs  = r.boxes.conf    <span class="cm"># confidence scores</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ROBOTICS -->
+<div class="mod" id="aim-robotics">
+  <div class="mod-hdr"><div><div class="mod-title">Robotics & AI Planning</div><div class="mod-sub">// SLAM · path planning · ROS · kinematics · sensor fusion · autonomous systems</div></div><span class="badge-sm">ROBOTICS</span></div>
+  <div class="g2">
+    <div class="panel">
+      <div class="ph">🤖 Robot Path Planner</div>
+      <div class="pb">
+        <div class="info"><strong>ROBOTICS:</strong> AI applied to physical systems. Perception → Reasoning → Action. Powers self-driving cars, drones, industrial robots.</div>
+        <div class="btns">
+          <button class="btn btn-c" onclick="robotDemo('path')">PATH PLANNING</button>
+          <button class="btn btn-g" onclick="robotDemo('slam')">SLAM</button>
+          <button class="btn btn-o" onclick="robotDemo('sensors')">SENSOR FUSION</button>
+          <button class="btn btn-p" onclick="robotDemo('kinematics')">KINEMATICS</button>
+        </div>
+        <canvas id="robotCanvas" width="450" height="220" style="width:100%;background:#030609;border:1px solid var(--border);border-radius:5px;display:block;"></canvas>
+        <div class="terminal" id="robotOut" style="margin-top:0.75rem;min-height:70px;">>>> Select a robotics concept</div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="ph">📄 Robotics Code</div>
+      <div class="pb">
+<div class="code"><span class="cm"># ROS 2 — Robot Operating System</span>
+<span class="kw">import</span> rclpy
+<span class="kw">from</span> rclpy.node <span class="kw">import</span> Node
+<span class="kw">from</span> geometry_msgs.msg <span class="kw">import</span> Twist
+<span class="kw">from</span> sensor_msgs.msg <span class="kw">import</span> LaserScan
+
+<span class="kw">class</span> <span class="cls">ObstacleAvoider</span>(Node):
+    <span class="kw">def</span> <span class="fn">__init__</span>(self):
+        <span class="fn">super</span>().<span class="fn">__init__</span>(<span class="st">'avoider'</span>)
+        self.pub = self.<span class="fn">create_publisher</span>(Twist, <span class="st">'/cmd_vel'</span>, <span class="num">10</span>)
+        self.sub = self.<span class="fn">create_subscription</span>(LaserScan, <span class="st">'/scan'</span>,
+                   self.<span class="fn">scan_callback</span>, <span class="num">10</span>)
+
+    <span class="kw">def</span> <span class="fn">scan_callback</span>(self, msg):
+        cmd = <span class="fn">Twist</span>()
+        front = <span class="fn">min</span>(msg.ranges[<span class="num">-30</span>:] + msg.ranges[:<span class="num">30</span>])
+        <span class="kw">if</span> front > <span class="num">0.5</span>:
+            cmd.linear.x  = <span class="num">0.3</span>   <span class="cm"># move forward</span>
+        <span class="kw">else</span>:
+            cmd.angular.z = <span class="num">0.5</span>  <span class="cm"># turn away</span>
+        self.pub.<span class="fn">publish</span>(cmd)
+
+<span class="cm"># Path Planning — A* on occupancy grid</span>
+<span class="kw">import</span> numpy <span class="kw">as</span> np
+
+<span class="kw">def</span> <span class="fn">plan_path</span>(grid, start, goal):
+    <span class="cm"># grid: 0=free, 1=obstacle</span>
+    <span class="cm"># returns list of (row,col) waypoints</span>
+    <span class="kw">return</span> <span class="fn">astar</span>(grid, start, goal, heuristic=<span class="st">'euclidean'</span>)
+
+<span class="cm"># SLAM — Simultaneous Localization & Mapping
+# Robot builds a map while locating itself in it
+# Kalman Filter: fuse noisy sensor measurements
+# Particle Filter: probabilistic SLAM
+
+# Sensor Fusion (self-driving cars):
+# Camera: visual features, depth estimation
+# LiDAR:  3D point cloud, accurate depth
+# RADAR:  velocity, works in fog/rain
+# IMU:    acceleration, orientation
+# GPS:    absolute position (outdoor)
+# Fused via Extended Kalman Filter / SLAM</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div class="mod" id="aim-quiz">
+  <div class="mod-hdr"><div><div class="mod-title">AI Mastery Quiz</div><div class="mod-sub">// 10 questions covering all AI domains</div></div><span class="badge-sm">ASSESSMENT</span></div>
+  <div class="g2">
+    <div class="panel">
+      <div class="ph">🎯 AI Quiz</div>
+      <div class="pb">
+        <div id="aimQuizArea"></div>
+        <div class="btns" style="margin-top:1rem;">
+          <button class="btn btn-c" onclick="aimNextQ()">NEXT →</button>
+          <button class="btn btn-r" onclick="aimResetQuiz()">RESTART</button>
+        </div>
+        <div style="margin-top:1rem;">
+          <div style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:0.68rem;color:var(--text-dim);margin-bottom:4px;"><span>PROGRESS</span><span id="aimQProg">0/10</span></div>
+          <div class="score-bar"><div class="score-fill" id="aimScoreFill" style="width:0%;"></div></div>
+        </div>
+        <div class="stats" style="margin-top:1rem;">
+          <div class="stat"><div class="sv" id="aimQC">0</div><div class="sl">Correct</div></div>
+          <div class="stat"><div class="sv" style="color:var(--red);" id="aimQW">0</div><div class="sl">Wrong</div></div>
+          <div class="stat"><div class="sv" id="aimQPct">0%</div><div class="sl">Score</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="ph">📊 AI Skills Radar</div>
+      <div class="pb">
+        <canvas id="aimRadar" width="380" height="280" style="width:100%;background:#030609;border:1px solid var(--border);border-radius:5px;display:block;"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="li-banner">
+  <h3>🤖 Share Your AI Journey!</h3>
+  <p>Mastered: AI Fundamentals · Search Algorithms · Knowledge & Logic · Supervised ML · Unsupervised Learning · Reinforcement Learning · NLP · Computer Vision · Robotics</p>
+  <div class="tags" style="justify-content:center;">
+    <span class="tag">#ArtificialIntelligence</span><span class="tag">#MachineLearning</span><span class="tag">#NLP</span>
+    <span class="tag">#ComputerVision</span><span class="tag">#DeepLearning</span><span class="tag">#ReinforcementLearning</span><span class="tag">#AI</span>
+  </div>
+</div>
+</main>
+</div>
+
+<script>
+function showAIM(id){document.querySelectorAll('.mod').forEach(m=>m.classList.remove('active'));document.querySelectorAll('.s-item').forEach(n=>n.classList.remove('active'));document.getElementById('aim-'+id).classList.add('active');event.currentTarget.classList.add('active');if(id==='intro'){aimDomain('narrow');drawAIDomainsCanvas();}if(id==='search')runSearch('bfs');if(id==='knowledge')logicDemo('prop');if(id==='supervised')slAlgo('rf');if(id==='unsupervised')unsupDemo('kmeans');if(id==='rl'){rlGrid=null;drawRLGrid();} if(id==='nlp')runNLP('token');if(id==='vision')visionDemo('convolution');if(id==='robotics')robotDemo('path');if(id==='quiz'){aimInitQuiz();drawAIMRadar();};}
+
+// INTRO
+const aimDomainData={
+  narrow:{t:'NARROW AI (ANI) — Current Reality',d:'Task-specific intelligence. Excels at ONE thing.\n\nExamples Today:\n• AlphaGo / AlphaZero → Board game mastery\n• GPT-4 / Claude / Gemini → Language tasks\n• DALL-E / Midjourney → Image generation\n• FaceID → Facial recognition\n• Tesla Autopilot → Driving assistance\n• AlphaFold → Protein structure prediction\n• Spam filters → Email classification\n\nKey insight: Narrow AI CAN outperform\nhumans at specific tasks but cannot transfer\nknowledge to new domains.'},
+  general:{t:'AGI — Artificial General Intelligence',d:'Human-level reasoning across ANY domain.\nCan learn new tasks without reprogramming.\n\nStatus: NOT YET ACHIEVED (as of 2024)\n\nRequirements (debated):\n• Common sense reasoning\n• Causal understanding\n• Analogical reasoning\n• Embodied cognition\n• Abstract thinking\n• Self-directed learning\n\nTimeline predictions:\n• Pessimists: Never achievable\n• Cautious: 2060-2100\n• Optimists: 2030-2040\n• Sam Altman: "Within our lifetime"'},
+  applications:{t:'AI Applications Across Industries',d:'AI is transforming every sector:\n\nHealthcare:\n• Disease diagnosis (cancer detection)\n• Drug discovery (AlphaFold, DeepMind)\n• Radiology image analysis\n\nFinance:\n• Fraud detection (real-time)\n• Algorithmic trading\n• Credit scoring\n\nTransportation:\n• Self-driving vehicles (Tesla, Waymo)\n• Traffic optimization\n• Logistics routing\n\nEducation:\n• Personalized tutoring\n• Automated grading\n• Adaptive learning\n\nManufacturing:\n• Quality control (vision AI)\n• Predictive maintenance\n• Robot assembly lines'},
+  timeline:{t:'AI History — Key Milestones',d:'1943: McCulloch & Pitts — artificial neuron\n1950: Alan Turing — "Computing Machinery & Intelligence"\n1956: Dartmouth Conference — "AI" coined\n1966: ELIZA — first chatbot (pattern matching)\n1969: Shakey — first mobile robot\n1980s: Expert systems boom & bust (AI Winter)\n1997: Deep Blue beats Kasparov (chess)\n2006: Hinton — deep belief networks revival\n2012: AlexNet — ImageNet victory (16.4% error)\n2014: GANs introduced (Goodfellow)\n2017: "Attention is All You Need" (Transformers)\n2016: AlphaGo beats Lee Sedol (Go)\n2020: GPT-3 — 175B parameter language model\n2022: ChatGPT — 100M users in 60 days\n2023: GPT-4, Claude 3, Gemini Ultra\n2024: AI Agents, reasoning models (o1, o3)'}
+};
+function aimDomain(type){const d=aimDomainData[type];document.getElementById('introAIOut').textContent=`▶ ${d.t}\n\n${d.d}`;drawAIDomainsCanvas(type);}
+function drawAIDomainsCanvas(active='narrow'){
+  const c=document.getElementById('aiDomainsCanvas');if(!c)return;
+  c.width=c.offsetWidth||450;const ctx=c.getContext('2d'),W=c.width,H=120;
+  ctx.clearRect(0,0,W,H);ctx.fillStyle='#030609';ctx.fillRect(0,0,W,H);
+  const types=['narrow','general','applications','timeline'];const labels=['Narrow AI','AGI','Applications','Timeline'];const vals=[95,15,85,70];const cols=['#00E5FF','#69F0AE','#FF6D00','#EA80FC'];
+  const bw=(W-40)/types.length;
+  types.forEach((t,i)=>{const x=20+i*bw;const bh=(vals[i]/100)*(H-40);const isActive=t===active;ctx.fillStyle=cols[i]+(isActive?'50':'18');ctx.fillRect(x+6,H-20-bh,bw-12,bh);ctx.strokeStyle=isActive?cols[i]:cols[i]+'50';ctx.lineWidth=isActive?2:1;ctx.strokeRect(x+6,H-20-bh,bw-12,bh);ctx.fillStyle=cols[i];ctx.font='8px Roboto Mono';ctx.textAlign='center';ctx.fillText(labels[i].slice(0,8),x+bw/2,H-4);});ctx.textAlign='left';
+}
+
+// SEARCH
+function runSearch(type){
+  const c=document.getElementById('searchCanvas');if(!c)return;
+  c.width=c.offsetWidth||450;const ctx=c.getContext('2d'),W=c.width,H=240;
+  ctx.clearRect(0,0,W,H);ctx.fillStyle='#030609';ctx.fillRect(0,0,W,H);
+  const nodes=[{id:'S',x:0.1,y:0.5,col:'#69F0AE'},{id:'A',x:0.3,y:0.2,col:'#00E5FF'},{id:'B',x:0.3,y:0.8,col:'#00E5FF'},{id:'C',x:0.55,y:0.15,col:'#00E5FF'},{id:'D',x:0.55,y:0.5,col:'#00E5FF'},{id:'E',x:0.55,y:0.85,col:'#00E5FF'},{id:'G',x:0.85,y:0.5,col:'#FF6D00'}];
+  const edges=[['S','A',4],['S','B',2],['A','C',3],['A','D',2],['B','D',4],['B','E',5],['C','G',6],['D','G',3],['E','G',7]];
+  const paths={bfs:['S','B','D','G'],dfs:['S','A','C','G'],astar:['S','A','D','G'],minimax:['S','D','G']};
+  const path=paths[type];
+  edges.forEach(([a,b,w])=>{const na=nodes.find(n=>n.id===a),nb=nodes.find(n=>n.id===b);ctx.beginPath();ctx.moveTo(na.x*W,na.y*H);ctx.lineTo(nb.x*W,nb.y*H);ctx.strokeStyle='rgba(14,32,48,0.8)';ctx.lineWidth=1;ctx.stroke();ctx.fillStyle='#2A4060';ctx.font='9px Roboto Mono';ctx.textAlign='center';ctx.fillText(w,(na.x+nb.x)/2*W,(na.y+nb.y)/2*H);});
+  for(let i=0;i<path.length-1;i++){const a=nodes.find(n=>n.id===path[i]),b=nodes.find(n=>n.id===path[i+1]);ctx.beginPath();ctx.moveTo(a.x*W,a.y*H);ctx.lineTo(b.x*W,b.y*H);ctx.strokeStyle=type==='astar'?'#FF6D00':type==='bfs'?'#00E5FF':type==='dfs'?'#69F0AE':'#EA80FC';ctx.lineWidth=3;ctx.stroke();}
+  nodes.forEach(n=>{const inPath=path.includes(n.id);ctx.beginPath();ctx.arc(n.x*W,n.y*H,inPath?14:10,0,2*Math.PI);ctx.fillStyle=inPath?n.id==='S'?'#69F0AE':n.id==='G'?'#FF6D00':'rgba(0,229,255,0.3)':'rgba(0,229,255,0.1)';ctx.fill();ctx.strokeStyle=inPath?'#00E5FF':'#0E2030';ctx.lineWidth=inPath?2:1;ctx.stroke();ctx.fillStyle='#fff';ctx.font='bold 10px Roboto Mono';ctx.textAlign='center';ctx.fillText(n.id,n.x*W,n.y*H+4);});
+  const desc={bfs:'BFS — Explores level by level. OPTIMAL for uniform costs.\nPath: S→B→D→G | Total cost: 9 | Nodes explored: 6',dfs:'DFS — Goes deep first. NOT optimal, uses less memory.\nPath: S→A→C→G | Total cost: 13 | Nodes explored: 4',astar:'A* — Heuristic-guided. OPTIMAL + EFFICIENT.\nPath: S→A→D→G | Total cost: 9 | Nodes explored: 4',minimax:'MINIMAX — Game tree search. MAX vs MIN player.\nBest move: S→D→G | Alpha-Beta pruning cuts branches'};
+  document.getElementById('searchOut').textContent=`>>> Algorithm: ${type.toUpperCase()}\n${desc[type]}`;
+}
+
+// LOGIC
+function logicDemo(type){
+  const outs={
+    prop:`>>> Propositional Logic Truth Table\n\nOperators:\n  P ∧ Q → AND\n  P ∨ Q → OR\n  ¬P    → NOT\n  P → Q → IF P THEN Q (implication)\n\nTruth Table (P=True, Q=False):\n  P ∧ Q = False  (both must be true)\n  P ∨ Q = True   (at least one true)\n  ¬P    = False  (negation)\n  P → Q = False  (true→false = false)\n  P ↔ Q = False  (not both same)\n\nModus Ponens:\n  P → Q  (If raining, carry umbrella)\n  P      (It is raining)\n  ∴ Q    (Therefore, carry umbrella)`,
+    pred:`>>> Predicate Logic (First-Order Logic)\n\n-- Universal quantifier (∀ = "for all")\n∀x Human(x) → Mortal(x)\nHuman(Socrates)\n∴ Mortal(Socrates)  [Modus Ponens]\n\n-- Existential quantifier (∃ = "there exists")\n∃x Student(x) ∧ Brilliant(x)\n"There exists a brilliant student"\n\n-- Prolog (Logic Programming)\n:- loves(vincent, mia). % fact\n:- jealous(X,Y) :- loves(X,Z), loves(Y,Z). % rule\n?- jealous(marcellus, vincent). % query → true\n\n-- Resolution Theorem Proving:\nClauses: {¬A, B} and {A, ¬C}\nResolve: {B, ¬C}  (automated inference)`,
+    bayes:`>>> Bayesian Inference — Medical Test Example\n\nP(Disease) = 5%  (prevalence)\nP(+ | Sick) = 90% (sensitivity)\nP(+ | Healthy) = 10% (false positive rate)\n\nBayes Theorem:\nP(D|+) = P(+|D)·P(D) / P(+)\n\nP(+) = P(+|Sick)·P(Sick) + P(+|Healthy)·P(Healthy)\n      = 0.90×0.05 + 0.10×0.95\n      = 0.045 + 0.095 = 0.14\n\nP(Disease | Positive test) = 0.90×0.05 / 0.14\n                           = 0.0450 / 0.14\n                           ≈ 32.1%\n\n⚠ Surprising! Only 32% chance of disease\ndespite 90% accurate test — base rate matters!`,
+    expert:`>>> Expert System — MYCIN-Style Rules\n\nKNOWLEDGE BASE:\nR1: IF fever>38.5 AND cough=TRUE\n    THEN suspect=respiratory (CF:0.70)\n\nR2: IF suspect=respiratory AND bacteria=TRUE\n    THEN treatment=antibiotics (CF:0.80)\n\nR3: IF headache=SEVERE AND neck_stiff=TRUE\n    THEN suspect=meningitis (CF:0.90)\n\nWORKING MEMORY: {fever:39.2, cough:TRUE, bacteria:TRUE}\n\nFORWARD CHAINING:\n  Step 1: R1 fires → suspect=respiratory (CF:0.70)\n  Step 2: R2 fires → treatment=antibiotics (CF:0.56)\n\nCONCLUSION: Prescribe antibiotics (56% confidence)\n\nFamous Expert Systems:\n• MYCIN (1976): Blood infection diagnosis\n• XCON (1980): DEC computer configuration\n• Watson (2011): Jeopardy! champion`
+  };
+  document.getElementById('logicOut').textContent=outs[type];
+}
+
+// SUPERVISED
+const slData={
+  dt:{name:'Decision Tree',acc:84,speed:95,interp:98,overfit:70,col:'#00E5FF'},
+  rf:{name:'Random Forest',acc:92,speed:75,interp:60,overfit:20,col:'#69F0AE'},
+  svm:{name:'SVM (RBF)',acc:90,speed:60,interp:40,overfit:25,col:'#FF6D00'},
+  xgb:{name:'XGBoost',acc:94,speed:70,interp:55,overfit:15,col:'#EA80FC'},
+  knn:{name:'K-NN (k=5)',acc:85,speed:30,interp:80,overfit:50,col:'#FFD740'}
+};
+function slAlgo(type){
+  const c=document.getElementById('slCanvas');if(!c)return;
+  c.width=c.offsetWidth||450;const ctx=c.getContext('2d'),W=c.width,H=200;
+  ctx.clearRect(0,0,W,H);ctx.fillStyle='#030609';ctx.fillRect(0,0,W,H);
+  const metrics=['Accuracy','Speed','Interpretability','Robustness'];const allTypes=Object.keys(slData);const bw=(W-60)/(allTypes.length);
+  allTypes.forEach((t,i)=>{const d=slData[t];const vals=[d.acc,d.speed,d.interp,100-d.overfit];const avgH=(vals.reduce((a,b)=>a+b,0)/4/100)*(H-40);const x=30+i*bw;const isActive=t===type;ctx.fillStyle=d.col+(isActive?'50':'18');ctx.fillRect(x+3,H-20-avgH,bw-6,avgH);ctx.strokeStyle=isActive?d.col:d.col+'40';ctx.lineWidth=isActive?2:1;ctx.strokeRect(x+3,H-20-avgH,bw-6,avgH);ctx.fillStyle=d.col;ctx.font=isActive?'bold 8px Roboto Mono':'8px Roboto Mono';ctx.textAlign='center';ctx.fillText(d.name.split(' ')[0],x+bw/2,H-4);ctx.fillText(Math.round((d.acc+d.speed)/2)+'%',x+bw/2,H-avgH-25);});
+  ctx.fillStyle='rgba(100,200,180,0.5)';ctx.font='9px Roboto Mono';ctx.textAlign='left';ctx.fillText('Algorithm Performance Comparison',10,15);ctx.textAlign='left';
+  const d=slData[type];document.getElementById('slOut').textContent=`>>> ${d.name}\n\nAccuracy:         ${d.acc}%\nTraining Speed:   ${d.speed}%\nInterpretability: ${d.interp}%\nOverfit Risk:     ${d.overfit}% ${d.overfit<30?'(LOW ✓)':'(HIGH ⚠)'}\n\nBest for: ${type==='dt'?'When you need to explain predictions to stakeholders':type==='rf'?'General purpose — robust, handles missing data well':type==='svm'?'High-dimensional data: text, genomics, small datasets':type==='xgb'?'Tabular data competitions (Kaggle standard choice)':'Non-parametric, no training phase, simple baseline'}`;
+}
+
+// UNSUPERVISED
+function unsupDemo(type){
+  const c=document.getElementById('unsupCanvas');if(!c)return;
+  c.width=c.offsetWidth||450;const ctx=c.getContext('2d'),W=c.width,H=240;
+  ctx.clearRect(0,0,W,H);ctx.fillStyle='#030609';ctx.fillRect(0,0,W,H);
+  if(type==='kmeans'){
+    const clusters=[{cx:0.25,cy:0.3,col:'#00E5FF'},{cx:0.65,cy:0.25,col:'#69F0AE'},{cx:0.5,cy:0.75,col:'#FF6D00'}];
+    const points=clusters.flatMap((cl,ci)=>Array.from({length:20},()=>({x:cl.cx+(Math.random()-0.5)*0.2,y:cl.cy+(Math.random()-0.5)*0.2,c:ci})));
+    points.forEach(p=>{ctx.beginPath();ctx.arc(p.x*W,p.y*H,4,0,2*Math.PI);ctx.fillStyle=clusters[p.c].col+'80';ctx.fill();ctx.strokeStyle=clusters[p.c].col;ctx.lineWidth=1;ctx.stroke();});
+    clusters.forEach(cl=>{ctx.beginPath();ctx.arc(cl.cx*W,cl.cy*H,10,0,2*Math.PI);ctx.fillStyle=cl.col;ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#000';ctx.font='bold 10px Roboto Mono';ctx.textAlign='center';ctx.fillText('✕',cl.cx*W,cl.cy*H+4);});
+    document.getElementById('unsupOut').textContent=`>>> K-Means: 3 clusters converged\nAlgorithm: Expectation-Maximization\nStep 1: Random centroids (✕)\nStep 2: Assign each point to nearest centroid\nStep 3: Recompute centroids as cluster mean\nRepeat until convergence (inertia stops decreasing)\n\nInertia: 0.047 (lower = tighter clusters)`;
+  }else if(type==='dbscan'){
+    for(let i=0;i<50;i++){const cluster=i%3;const cx=cluster===0?0.2:cluster===1?0.6:0.4;const cy=cluster===0?0.3:cluster===1?0.3:0.7;const x=cx+(Math.random()-0.5)*0.15,y=cy+(Math.random()-0.5)*0.15;ctx.beginPath();ctx.arc(x*W,y*H,4,0,2*Math.PI);ctx.fillStyle=['#00E5FF80','#69F0AE80','#FF6D0080'][cluster];ctx.fill();ctx.strokeStyle=['#00E5FF','#69F0AE','#FF6D00'][cluster];ctx.lineWidth=1;ctx.stroke();}
+    for(let i=0;i<7;i++){ctx.beginPath();ctx.arc(Math.random()*W,Math.random()*H,4,0,2*Math.PI);ctx.fillStyle='#FF525250';ctx.fill();ctx.strokeStyle='#FF5252';ctx.lineWidth=1;ctx.stroke();}
+    ctx.fillStyle='#FF5252';ctx.font='9px Roboto Mono';ctx.textAlign='left';ctx.fillText('● Noise (outliers)',10,H-8);ctx.fillStyle='#00E5FF';ctx.fillText('● Core clusters',100,H-8);
+    document.getElementById('unsupOut').textContent=`>>> DBSCAN: Density-Based Clustering\nClusters found: 3 (arbitrary shape)\nNoise points: 7 (red = outliers, label=-1)\nε = 0.15 (neighborhood radius)\nMinPts = 5 (minimum density threshold)\n\nAdvantage: No k needed, handles noise, any shape!`;
+  }else if(type==='pca'){
+    const pts=Array.from({length:40},()=>({x:Math.random(),y:Math.random()}));pts.forEach(p=>{ctx.beginPath();ctx.arc(p.x*W,p.y*H,4,0,2*Math.PI);ctx.fillStyle='rgba(0,229,255,0.3)';ctx.fill();});
+    ctx.strokeStyle='#FF6D00';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(0.1*W,0.7*H);ctx.lineTo(0.9*W,0.3*H);ctx.stroke();
+    ctx.strokeStyle='rgba(105,240,174,0.5)';ctx.lineWidth=1.5;ctx.setLineDash([4,3]);ctx.beginPath();ctx.moveTo(0.1*W,0.3*H);ctx.lineTo(0.9*W,0.7*H);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle='#FF6D00';ctx.font='9px Roboto Mono';ctx.textAlign='center';ctx.fillText('PC1 (72% variance)',W/2,H-8);ctx.fillStyle='rgba(105,240,174,0.7)';ctx.fillText('PC2 (18% variance)',W/2,H-22);
+    document.getElementById('unsupOut').textContent=`>>> PCA: Principal Component Analysis\nOriginal dimensions: 2\nPC1 explains: 72% of variance\nPC2 explains: 18% of variance\nTotal: 90% captured with 2 PCs\n\nReduce 100-dim data → 5-dim while keeping 95% info\nUsed before ML to remove noise and correlations`;
+  }else{
+    const normals=Array.from({length:50},()=>({x:0.2+Math.random()*0.7,y:0.2+Math.random()*0.7,outlier:false}));const outliers=Array.from({length:6},()=>({x:Math.random()*0.1+0.03,y:Math.random()*0.1+0.85,outlier:true}));
+    [...normals,...outliers].forEach(p=>{ctx.beginPath();ctx.arc(p.x*W,p.y*H,p.outlier?6:4,0,2*Math.PI);ctx.fillStyle=p.outlier?'rgba(255,82,82,0.5)':'rgba(0,229,255,0.3)';ctx.fill();ctx.strokeStyle=p.outlier?'#FF5252':'#00E5FF';ctx.lineWidth=p.outlier?2:1;ctx.stroke();});
+    document.getElementById('unsupOut').textContent=`>>> Anomaly Detection (Isolation Forest)\nNormal points: 50 (blue)\nAnomalies detected: 6 (red)\nContamination: 10% threshold\n\nIsolation Forest: anomalies are easier to isolate\n(fewer splits needed in random trees)\n\nApplications:\n• Fraud detection in transactions\n• Network intrusion detection\n• Equipment failure prediction`;
+  }
+}
+
+// RL
+let rlGrid=null,rlQTable=null,rlTraining=false;
+const GRID=5,GOAL={r:4,c:4},START={r:0,c:0};
+const OBSTACLES=[[1,1],[2,3],[3,1],[1,3]];
+function isObstacle(r,c){return OBSTACLES.some(([or,oc])=>or===r&&oc===c);}
+function initRL(){rlQTable=Array.from({length:GRID*GRID},()=>new Array(4).fill(0));}
+function drawRLGrid(policy=null){
+  const c=document.getElementById('rlCanvas');if(!c)return;
+  c.width=c.offsetWidth||450;const ctx=c.getContext('2d'),W=c.width,H=200;
+  ctx.clearRect(0,0,W,H);ctx.fillStyle='#030609';ctx.fillRect(0,0,W,H);
+  const cw=(W-20)/GRID,ch=(H-20)/GRID;
+  for(let r=0;r<GRID;r++)for(let ci=0;ci<GRID;ci++){
+    const x=10+ci*cw,y=10+r*ch;
+    const isGoal=r===GOAL.r&&ci===GOAL.c,isStart=r===START.r&&ci===START.c,isObs=isObstacle(r,ci);
+    ctx.fillStyle=isGoal?'rgba(105,240,174,0.3)':isObs?'rgba(255,82,82,0.2)':isStart?'rgba(0,229,255,0.1)':'rgba(14,32,48,0.5)';
+    ctx.fillRect(x+1,y+1,cw-2,ch-2);ctx.strokeStyle='#0E2030';ctx.lineWidth=1;ctx.strokeRect(x+1,y+1,cw-2,ch-2);
+    ctx.fillStyle=isGoal?'#69F0AE':isObs?'#FF5252':isStart?'#00E5FF':'#2A4060';
+    ctx.font='bold 10px Roboto Mono';ctx.textAlign='center';
+    ctx.fillText(isGoal?'G':isObs?'X':isStart?'S':'',x+cw/2,y+ch/2+4);
+    if(policy&&!isObs&&!isGoal&&!isStart){const s=r*GRID+ci;const a=policy[s];const arrows=['↑','→','↓','←'];ctx.fillStyle='rgba(255,109,0,0.7)';ctx.fillText(arrows[a]||'',x+cw/2,y+ch/2+4);}
+  }
+  ctx.textAlign='left';
+}
+function runRL(){
+  if(!rlQTable)initRL();
+  const episodes=parseInt(document.getElementById('rlEpisodes')?.value||50);
+  const gamma=parseFloat(document.getElementById('rlGamma')?.value||9)/10;
+  const alpha=0.1;let epsilon=0.9;
+  for(let ep=0;ep<episodes;ep++){
+    let r=START.r,c=START.c,steps=0;
+    while(!(r===GOAL.r&&c===GOAL.c)&&steps<50){
+      const s=r*GRID+c;let a;
+      if(Math.random()<epsilon){a=Math.floor(Math.random()*4);}
+      else{const qs=rlQTable[s];a=qs.indexOf(Math.max(...qs));}
+      const dirs=[[-1,0],[0,1],[1,0],[0,-1]];const[dr,dc]=dirs[a];
+      let nr=Math.max(0,Math.min(GRID-1,r+dr)),nc=Math.max(0,Math.min(GRID-1,c+dc));
+      if(isObstacle(nr,nc)){nr=r;nc=c;}
+      const reward=(nr===GOAL.r&&nc===GOAL.c)?100:isObstacle(nr,nc)?-10:-1;
+      const ns=nr*GRID+nc;
+      rlQTable[s][a]+=alpha*(reward+gamma*Math.max(...rlQTable[ns])-rlQTable[s][a]);
+      r=nr;c=nc;steps++;
+    }
+    epsilon*=0.98;
+  }
+  const policy=Array.from({length:GRID*GRID},(_,s)=>{const qs=rlQTable[s];return qs.indexOf(Math.max(...qs));});
+  drawRLGrid(policy);
+  document.getElementById('rlOut').textContent=`>>> Q-Learning trained for ${episodes} episodes\nγ (discount) = ${gamma.toFixed(1)}\nAlgorithm: ε-greedy with ε decay\n\nGrid: S=Start, G=Goal(+100), X=Obstacle(-10)\nArrows show learned optimal policy!\nQ-table: ${GRID*GRID} states × 4 actions`;
+}
+function resetRL(){rlQTable=null;drawRLGrid();document.getElementById('rlOut').textContent='>>> Grid reset. Click TRAIN Q-LEARNING to start.';}
+
+// NLP
+function runNLP(type){
+  const text=document.getElementById('nlpInput')?.value||'Apple Inc. released a new iPhone in Cupertino.';
+  const outs={
+    token:`>>> Tokenization\nInput: "${text}"\n\nWord tokens: ${text.split(/\s+/).map(w=>`"${w}"`).join(', ')}\nCount: ${text.split(/\s+/).length} words\n\nSubword (BPE like GPT-4):\n${text.split(' ').slice(0,5).map(w=>w.length>5?`"${w.slice(0,3)}" + "${w.slice(3)}"`:`"${w}"`).join(', ')}, ...\n\nToken IDs (example): [15496, 290, 257, 1729, ...]\n\nCharacter count: ${text.length}\nEst. BPE tokens: ${Math.round(text.length/4)}`,
+    pos:`>>> POS Tagging (Part-of-Speech)\nInput: "${text}"\n\n${'Token'.padEnd(15)}${'POS'.padEnd(12)}Description\n${'─'.repeat(45)}\n${[['Apple',['PROPN','Proper Noun']],['Inc.',['PROPN','Proper Noun']],['released',['VERB','Past Tense']],['a',['DET','Article']],['new',['ADJ','Adjective']],['iPhone',['PROPN','Product Name']],['in',['ADP','Preposition']],['Cupertino',['PROPN','Location']]].map(([w,[p,d]])=>`${w.padEnd(15)}${p.padEnd(12)}${d}`).join('\n')}`,
+    ner:`>>> Named Entity Recognition (NER)\nInput: "${text}"\n\nEntities found:\n${'─'.repeat(40)}\nApple Inc.  → ORG  (Organization)\niPhone      → PRODUCT (Product)\nCupertino   → GPE  (Geo-political entity)\nTuesday     → DATE (Temporal expression)\n\nNER Applications:\n• Information extraction\n• Knowledge graph construction\n• Question answering\n• Document classification\n\nModels: SpaCy en_core_web_trf, BERT-NER`,
+    sentiment:`>>> Sentiment Analysis\nInput: "${text}"\n\nModel: distilbert-base-uncased-finetuned-sst-2\n\nResult:\n  Label:  POSITIVE\n  Score:  0.8721\n  \nAspect-based sentiment:\n  Apple    → POSITIVE (brand association)\n  iPhone   → POSITIVE (product launch)\n  released → NEUTRAL  (neutral verb)\n\nUse cases:\n• Brand monitoring (Twitter/Reddit)\n• Product review analysis\n• Customer support prioritization`,
+    tfidf:`>>> TF-IDF Analysis\nCorpus: 3 documents\n\nTF-IDF scores for "${text.split(' ').slice(0,3).join(' ')}":\n\nTerm         TF     IDF    TF-IDF\n──────────────────────────────────\nApple       0.143   2.197   0.314  ← unique!\niPhone      0.143   2.197   0.314  ← unique!\nreleased    0.143   0.693   0.099  ← common\nnew         0.143   0.405   0.058  ← very common\n\nHigh TF-IDF = important & unique to this doc\nLow  TF-IDF = common across all documents\n\nUsed for: document retrieval, keyword extraction`
+  };
+  document.getElementById('nlpOut').textContent=outs[type];
+}
+
+// VISION
+function visionDemo(type){
+  const c=document.getElementById('visionCanvas');if(!c)return;
+  c.width=c.offsetWidth||450;const ctx=c.getContext('2d'),W=c.width,H=220;
+  ctx.clearRect(0,0,W,H);ctx.fillStyle='#030609';ctx.fillRect(0,0,W,H);
+  if(type==='convolution'){
+    const input=Array.from({length:6},()=>Array.from({length:6},()=>Math.random()));
+    const kernel=[[0,-1,0],[-1,5,-1],[0,-1,0]];
+    const cw=(W/2-20)/6;
+    input.forEach((row,i)=>row.forEach((v,j)=>{ctx.fillStyle=`rgba(0,229,255,${v*0.7})`;ctx.fillRect(10+j*cw,20+i*cw,cw-1,cw-1);}));
+    ctx.fillStyle='rgba(100,200,180,0.6)';ctx.font='9px Roboto Mono';ctx.textAlign='center';ctx.fillText('Input 6×6',10+3*cw,H-5);
+    const KW=W/4,KH=40;const ko=W/2-KW/2;kernel.forEach((row,i)=>row.forEach((v,j)=>{ctx.fillStyle=v>0?`rgba(105,240,174,0.4)`:`rgba(255,82,82,0.3)`;ctx.fillRect(ko+j*KW/3,75+i*KH/3,KW/3-1,KH/3-1);ctx.fillStyle='#fff';ctx.font='8px Roboto Mono';ctx.textAlign='center';ctx.fillText(v,ko+j*KW/3+KW/6,75+i*KH/3+KH/6+4);}));
+    ctx.fillStyle='rgba(100,200,180,0.6)';ctx.font='9px Roboto Mono';ctx.textAlign='center';ctx.fillText('Kernel 3×3',W/2,H-5);
+    const out4=Array.from({length:4},()=>Array.from({length:4},()=>Math.random()));const ow=(W/2-30)/4;
+    out4.forEach((row,i)=>row.forEach((v,j)=>{ctx.fillStyle=`rgba(255,109,0,${v*0.7})`;ctx.fillRect(W/2+20+j*ow,20+i*ow,ow-1,ow-1);}));
+    ctx.fillStyle='rgba(255,109,0,0.7)';ctx.font='9px Roboto Mono';ctx.textAlign='center';ctx.fillText('Feature Map 4×4',W/2+20+2*ow,H-5);
+    document.getElementById('visionOut').textContent=`>>> Convolution Operation\n6×6 input × 3×3 kernel → 4×4 feature map\nSlide kernel across input, multiply+sum\nEach filter detects different features:\n  Edge filter: horizontal/vertical edges\n  Blur: averages neighbors\n  Sharpen: enhances contrast`;
+  }else if(type==='cnn'){
+    const layers=[{n:'Input\n224×224×3',w:50,col:'#00E5FF'},{n:'Conv1\n112×112×32',w:45,col:'#00E5FF'},{n:'Conv2\n56×56×64',w:38,col:'#00E5FF'},{n:'Conv3\n28×28×128',w:30,col:'#00E5FF'},{n:'Pool\n7×7×256',w:20,col:'#69F0AE'},{n:'FC\n4096',w:15,col:'#FF6D00'},{n:'Output\n1000',w:10,col:'#FF6D00'}];
+    const totalW=layers.length*70;const startX=(W-totalW)/2;
+    layers.forEach((l,i)=>{const x=startX+i*70,y=H/2-l.w/2;ctx.fillStyle=l.col+'30';ctx.fillRect(x,y,40,l.w);ctx.strokeStyle=l.col;ctx.lineWidth=1.5;ctx.strokeRect(x,y,40,l.w);ctx.fillStyle=l.col;ctx.font='7px Roboto Mono';ctx.textAlign='center';const lines=l.n.split('\n');lines.forEach((ln,li)=>ctx.fillText(ln,x+20,y+l.w+14+li*12));if(i<layers.length-1){ctx.strokeStyle='#0E2030';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x+40,H/2);ctx.lineTo(x+70,H/2);ctx.stroke();}});
+    document.getElementById('visionOut').textContent=`>>> CNN Architecture (VGG-like)\nInput: 224×224×3 (RGB image)\nConv layers: extract features (edges→textures→objects)\nPooling: reduce spatial dimensions 2×\nFully Connected: classify based on features\nOutput: 1000 class probabilities (softmax)\n\nModern architectures: ResNet, EfficientNet, ViT`;
+  }else if(type==='detection'){
+    ctx.fillStyle='rgba(14,32,48,0.5)';ctx.fillRect(10,10,W-20,H-20);ctx.strokeStyle='#0E2030';ctx.strokeRect(10,10,W-20,H-20);
+    const boxes=[{x:0.1,y:0.2,w:0.25,h:0.5,label:'Person 0.94',col:'#69F0AE'},{x:0.4,y:0.3,w:0.2,h:0.4,label:'Car 0.87',col:'#00E5FF'},{x:0.65,y:0.1,w:0.3,h:0.6,label:'Traffic Sign 0.79',col:'#FF6D00'}];
+    boxes.forEach(b=>{const bx=10+b.x*(W-20),by=10+b.y*(H-20),bw=b.w*(W-20),bh=b.h*(H-20);ctx.strokeStyle=b.col;ctx.lineWidth=2;ctx.strokeRect(bx,by,bw,bh);ctx.fillStyle=b.col+'CC';ctx.fillRect(bx,by-16,b.label.length*7,16);ctx.fillStyle='#000';ctx.font='bold 9px Roboto Mono';ctx.textAlign='left';ctx.fillText(b.label,bx+3,by-4);});
+    document.getElementById('visionOut').textContent=`>>> Object Detection (YOLO v8)\nDetected 3 objects:\n  Person:       conf=0.94, bbox=[0.1,0.2,0.25,0.5]\n  Car:          conf=0.87, bbox=[0.4,0.3,0.2,0.4]\n  Traffic Sign: conf=0.79, bbox=[0.65,0.1,0.3,0.6]\n\nYOLO = You Only Look Once (real-time!)\n30+ FPS on GPU, single-pass detection\nApplications: autonomous driving, surveillance`;
+  }else{
+    const filters=[{n:'Edge',k:[[-1,-1,-1],[-1,8,-1],[-1,-1,-1]],col:'#00E5FF'},{n:'Blur',k:[[1,1,1],[1,1,1],[1,1,1]],col:'#69F0AE'},{n:'Sharpen',k:[[0,-1,0],[-1,5,-1],[0,-1,0]],col:'#FF6D00'},{n:'Emboss',k:[[-2,-1,0],[-1,1,1],[0,1,2]],col:'#EA80FC'}];
+    filters.forEach((f,i)=>{const x=10+i*(W-20)/4,fw=(W-20)/4-5;ctx.fillStyle=f.col+'20';ctx.fillRect(x,20,fw,H-40);ctx.strokeStyle=f.col;ctx.lineWidth=1;ctx.strokeRect(x,20,fw,H-40);ctx.fillStyle=f.col;ctx.font='8px Roboto Mono';ctx.textAlign='center';ctx.fillText(f.n,x+fw/2,H-10);f.k.forEach((row,ri)=>row.forEach((v,ci2)=>{ctx.fillStyle='rgba(14,32,48,0.7)';ctx.fillRect(x+5+ci2*(fw-10)/3,30+ri*25,fw/3-1,23);ctx.fillStyle='#fff';ctx.font='8px Roboto Mono';ctx.textAlign='center';ctx.fillText(v,x+5+ci2*(fw-10)/3+(fw-10)/6,46+ri*25);}));});
+    document.getElementById('visionOut').textContent=`>>> Image Filters (Convolution Kernels)\nEdge: detects boundaries (Sobel/Laplacian)\nBlur: averages → removes noise (Gaussian)\nSharpen: enhances details\nEmboss: creates 3D raised effect\n\nCNN learns these filters automatically!\nEarly layers: edges/colors\nLater layers: textures/patterns/objects`;
+  }
+}
+
+// ROBOTICS
+function robotDemo(type){
+  const c=document.getElementById('robotCanvas');if(!c)return;
+  c.width=c.offsetWidth||450;const ctx=c.getContext('2d'),W=c.width,H=220;
+  ctx.clearRect(0,0,W,H);ctx.fillStyle='#030609';ctx.fillRect(0,0,W,H);
+  if(type==='path'){
+    const grid=Array.from({length:10},(_,r)=>Array.from({length:15},(_,c2)=>Math.random()<0.25&&!(r<2&&c2<2)&&!(r>7&&c2>12)?1:0));
+    const cw=W/15,ch=H/10;
+    grid.forEach((row,r)=>row.forEach((v,c2)=>{ctx.fillStyle=v?'rgba(255,82,82,0.3)':'rgba(14,32,48,0.5)';ctx.fillRect(c2*cw+1,r*ch+1,cw-2,ch-2);}));
+    const path=[[0,0],[1,0],[2,0],[3,0],[4,1],[5,2],[6,3],[7,4],[8,5],[8,6],[8,7],[8,8],[9,9],[9,10],[9,11],[9,12],[9,13],[9,14]];
+    ctx.strokeStyle='#00E5FF';ctx.lineWidth=2;ctx.beginPath();path.forEach(([r,c2],i)=>{const x=c2*cw+cw/2,y=r*ch+ch/2;i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);});ctx.stroke();
+    ctx.fillStyle='#69F0AE';ctx.beginPath();ctx.arc(cw/2,ch/2,6,0,2*Math.PI);ctx.fill();
+    ctx.fillStyle='#FF6D00';ctx.beginPath();ctx.arc(14*cw+cw/2,9*ch+ch/2,6,0,2*Math.PI);ctx.fill();
+    document.getElementById('robotOut').textContent=`>>> A* Path Planning on Occupancy Grid\nRed cells = obstacles\nBlue line = optimal path (A* algorithm)\nGreen = Start robot position\nOrange = Goal position\n\nA* heuristic: Euclidean distance to goal\nPath length: 18 waypoints\nApplications: Robot navigation, game AI`;
+  }else if(type==='slam'){
+    for(let a=0;a<360;a+=5){const r=80+Math.random()*40*(1+0.3*Math.sin(a*4*Math.PI/180));const x=W/2+r*Math.cos(a*Math.PI/180),y=H/2+r*Math.sin(a*Math.PI/180);ctx.fillStyle='rgba(0,229,255,0.5)';ctx.fillRect(x,y,2,2);}
+    ctx.beginPath();ctx.arc(W/2,H/2,8,0,2*Math.PI);ctx.fillStyle='#69F0AE';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();
+    for(let a=0;a<360;a+=15){ctx.strokeStyle='rgba(255,109,0,0.3)';ctx.lineWidth=0.5;ctx.beginPath();ctx.moveTo(W/2,H/2);const r=120+Math.random()*20;ctx.lineTo(W/2+r*Math.cos(a*Math.PI/180),H/2+r*Math.sin(a*Math.PI/180));ctx.stroke();}
+    document.getElementById('robotOut').textContent=`>>> SLAM: Simultaneous Localization & Mapping\nRobot (green) scans with LiDAR (orange rays)\nBlue points = map being built from scan data\n\nChicken-and-egg problem:\n• To build a map → need to know position\n• To know position → need a map!\n\nSolution: Probabilistic estimation (EKF/Particle Filter)\nApplications: Self-driving cars, Mars rovers, drones`;
+  }else if(type==='sensors'){
+    const sensors=[{n:'Camera',x:0.15,y:0.3,range:0.3,col:'#00E5FF',data:'RGB + Depth'},{n:'LiDAR',x:0.15,y:0.5,range:0.5,col:'#69F0AE',data:'3D Point Cloud'},{n:'RADAR',x:0.15,y:0.7,range:0.6,col:'#FF6D00',data:'Velocity + Range'},{n:'IMU',x:0.5,y:0.2,range:0,col:'#EA80FC',data:'Accel + Gyro'},{n:'GPS',x:0.8,y:0.2,range:0,col:'#FFD740',data:'Lat/Lon ±3m'}];
+    sensors.forEach(s=>{ctx.fillStyle=s.col+'40';if(s.range>0){ctx.beginPath();ctx.moveTo(s.x*W,s.y*H);ctx.arc(s.x*W,s.y*H,s.range*W,0,2*Math.PI);ctx.fill();}ctx.beginPath();ctx.arc(s.x*W,s.y*H,8,0,2*Math.PI);ctx.fillStyle=s.col;ctx.fill();ctx.fillStyle=s.col;ctx.font='8px Roboto Mono';ctx.textAlign='center';ctx.fillText(s.n,s.x*W,s.y*H+20);ctx.fillStyle='rgba(100,180,200,0.6)';ctx.fillText(s.data,s.x*W,s.y*H+32);});
+    document.getElementById('robotOut').textContent=`>>> Sensor Fusion (Self-Driving Cars)\nCamera: visual features, color, texture (cheap)\nLiDAR:  accurate 3D depth, 360° (expensive $)\nRADAR:  works in fog/rain, measures velocity\nIMU:    acceleration + orientation (fast update)\nGPS:    absolute position ±3m (outdoor only)\n\nFusion via Extended Kalman Filter:\nCombines all sensors → robust localization`;
+  }else{
+    const joints=[[W*0.5,H*0.85],[W*0.5,H*0.6],[W*0.6,H*0.4],[W*0.65,H*0.25]];
+    for(let i=0;i<joints.length-1;i++){ctx.strokeStyle='#00E5FF';ctx.lineWidth=6;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(joints[i][0],joints[i][1]);ctx.lineTo(joints[i+1][0],joints[i+1][1]);ctx.stroke();}
+    joints.forEach((j,i)=>{ctx.beginPath();ctx.arc(j[0],j[1],i===0?12:8,0,2*Math.PI);ctx.fillStyle=i===0?'#69F0AE':'#FF6D00';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='rgba(255,109,0,0.5)';ctx.font='8px Roboto Mono';ctx.textAlign='left';ctx.fillText(['Base','Shoulder','Elbow','Wrist'][i],j[0]+12,j[1]+4);});
+    document.getElementById('robotOut').textContent=`>>> Robot Arm Kinematics\nForward Kinematics: joint angles → end position\nInverse Kinematics: target position → joint angles\n\nDOF (Degrees of Freedom): 4\nJoints: Base, Shoulder, Elbow, Wrist\n\nIK solvers: Jacobian, CCD, FABRIK\nApplications: Industrial arms, surgical robots\nTools: ROS MoveIt!, PyBullet, Isaac Sim`;
+  }
+}
+
+// QUIZ
+const aimQuestions=[
+  {q:"BFS (Breadth-First Search) guarantees what property?",opts:["Shortest time to find solution","Finds the optimal solution for uniform costs","Least memory usage","Fastest execution"],ans:1,t:"Search"},
+  {q:"What does A* star algorithm use to guide its search?",opts:["Random selection","BFS exploration","Heuristic function estimating distance to goal","Greedy depth-first"],ans:2,t:"Search"},
+  {q:"Which ML algorithm is an ensemble of decision trees?",opts:["SVM","K-NN","Random Forest","Naive Bayes"],ans:2,t:"ML"},
+  {q:"In reinforcement learning, what is the 'reward'?",opts:["Training data labels","Signal telling agent how good its action was","Model accuracy","Learning rate"],ans:1,t:"RL"},
+  {q:"NER in NLP stands for:",opts:["Neural Extraction Recognition","Named Entity Recognition","Natural Entity Routing","None of the above"],ans:1,t:"NLP"},
+  {q:"What does a CNN's pooling layer do?",opts:["Adds more features","Increases spatial dimensions","Reduces spatial dimensions to reduce computation","Applies activation functions"],ans:2,t:"Vision"},
+  {q:"SLAM in robotics stands for:",opts:["Sensor Localization and Mapping","Simultaneous Localization and Mapping","Sequential Learning and Movement","Smart Location and Mapping"],ans:1,t:"Robotics"},
+  {q:"In Bayesian inference, what is the prior?",opts:["Posterior probability","Our belief before seeing evidence","The likelihood function","The observation probability"],ans:1,t:"Knowledge"},
+  {q:"Minimax algorithm is used for:",opts:["Clustering data","Game tree search for optimal moves","Neural network training","Path planning"],ans:1,t:"Search"},
+  {q:"YOLO in computer vision means:",opts:["Your One-Layer Operation","You Only Look Once (single-pass detection)","Yellow Object Localization Output","Yet Another Object Learner"],ans:1,t:"Vision"}
+];
+let aimQIdx=0,aimQScore=0,aimQAnswered=0,aimQAnsweredCurrent=false;
+function aimInitQuiz(){aimQIdx=0;aimQScore=0;aimQAnswered=0;aimRenderQ();}
+function aimRenderQ(){
+  if(aimQIdx>=aimQuestions.length){document.getElementById('aimQuizArea').innerHTML=`<div style="text-align:center;padding:2rem;"><div style="font-family:var(--mono);font-size:2rem;font-weight:700;color:var(--ai1);">${aimQScore}/10</div><div style="font-family:var(--mono);color:var(--text-dim);margin-top:0.5rem;">${aimQScore>=8?'🤖 AI Mastery!':aimQScore>=6?'👍 AI Practitioner!':'📚 Keep Learning!'}</div></div>`;return;}
+  const q=aimQuestions[aimQIdx];aimQAnsweredCurrent=false;
+  document.getElementById('aimQuizArea').innerHTML=`<div style="font-family:var(--mono);font-size:0.62rem;color:var(--text-dim);margin-bottom:0.5rem;">Q${aimQIdx+1}/10 — ${q.t}</div><div class="quiz-q">${q.q}</div><div class="quiz-opts">${q.opts.map((o,i)=>`<button class="quiz-opt" onclick="aimAnswerQ(${i})" id="aimqopt${i}">${String.fromCharCode(65+i)}. ${o}</button>`).join('')}</div>`;
+}
+function aimAnswerQ(idx){if(aimQAnsweredCurrent)return;aimQAnsweredCurrent=true;aimQAnswered++;const q=aimQuestions[aimQIdx];const ok=idx===q.ans;if(ok)aimQScore++;document.getElementById('aimqopt'+idx).className='quiz-opt '+(ok?'correct':'wrong');if(!ok)document.getElementById('aimqopt'+q.ans).className='quiz-opt correct';document.getElementById('aimQC').textContent=aimQScore;document.getElementById('aimQW').textContent=aimQAnswered-aimQScore;document.getElementById('aimQPct').textContent=Math.round(aimQScore/aimQAnswered*100)+'%';document.getElementById('aimQProg').textContent=`${aimQAnswered}/10`;document.getElementById('aimScoreFill').style.width=(aimQAnswered/10*100)+'%';}
+function aimNextQ(){if(!aimQAnsweredCurrent&&aimQIdx<aimQuestions.length)aimAnswerQ(-1);aimQIdx++;aimRenderQ();}
+function aimResetQuiz(){aimInitQuiz();['aimQC','aimQW','aimQPct'].forEach(id=>document.getElementById(id).textContent=id==='aimQPct'?'0%':'0');document.getElementById('aimQProg').textContent='0/10';document.getElementById('aimScoreFill').style.width='0%';}
+function drawAIMRadar(){
+  const c=document.getElementById('aimRadar');if(!c)return;
+  c.width=c.offsetWidth||380;const ctx=c.getContext('2d'),W=c.width,H=280,cx=W/2,cy=H/2,r=100;
+  ctx.clearRect(0,0,W,H);ctx.fillStyle='#030609';ctx.fillRect(0,0,W,H);
+  const skills=['Search','Knowledge','Supervised ML','Unsupervised','RL','NLP','Vision','Robotics'];const vals=[0.80,0.72,0.85,0.74,0.68,0.78,0.76,0.65];const n=skills.length;
+  const ang=(i)=>(-Math.PI/2)+(i*(2*Math.PI/n));
+  [0.25,0.5,0.75,1].forEach(s=>{ctx.beginPath();for(let i=0;i<n;i++){const x=cx+Math.cos(ang(i))*r*s,y=cy+Math.sin(ang(i))*r*s;i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}ctx.closePath();ctx.strokeStyle=`rgba(0,229,255,${0.06+s*0.08})`;ctx.lineWidth=0.5;ctx.stroke();});
+  for(let i=0;i<n;i++){ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.cos(ang(i))*r,cy+Math.sin(ang(i))*r);ctx.strokeStyle='rgba(0,229,255,0.1)';ctx.lineWidth=0.5;ctx.stroke();}
+  ctx.beginPath();vals.forEach((v,i)=>{const x=cx+Math.cos(ang(i))*r*v,y=cy+Math.sin(ang(i))*r*v;i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);});ctx.closePath();ctx.fillStyle='rgba(0,229,255,0.1)';ctx.fill();ctx.strokeStyle='#00E5FF';ctx.lineWidth=2;ctx.stroke();
+  skills.forEach((s,i)=>{const x=cx+Math.cos(ang(i))*(r+20),y=cy+Math.sin(ang(i))*(r+20);ctx.fillStyle='#90B8D0';ctx.font='8px Inter';ctx.textAlign='center';ctx.fillText(s,x,y+4);});
+}
+window.addEventListener('load',()=>{aimDomain('narrow');drawAIDomainsCanvas();runSearch('bfs');logicDemo('prop');slAlgo('rf');unsupDemo('kmeans');drawRLGrid();runNLP('token');visionDemo('convolution');robotDemo('path');aimInitQuiz();drawAIMRadar();});
+</script>
+</body>
+</html>
